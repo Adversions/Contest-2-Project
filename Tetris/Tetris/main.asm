@@ -19,6 +19,9 @@ jmp gameLoop
 invoke ExitProcess,0
 main ENDP
 
+UpdateScreen PROC
+
+UpdateScreen ENDP
 
 makeBoundary PROC
 mov ecx, 16
