@@ -13,12 +13,31 @@ obj1array SWORD 7, -9, -25, -41
 main PROC 
 call Randomize
 call makeBoundary
-
+call randomObject
 
 gameLoop:
+mov ecx, activeSize
 
-mov ecx, 1000
+L1:
+movsx eax, activePiece[ecx * 2 - 2]
+.IF SDWORD PTR eax >= 0
+    mov map[eax], 1
+.ENDIF
+
+LOOP L1
+
+call UpdateScreen
+mov eax, 1000
 call Delay
+
+mov ecx, activeSize
+L2:
+movsx eax, activePiece[ecx * 2 - 2]
+.IF SDWORD PTR eax >=0
+    mov map[eax], 0
+.ENDIF
+add activePiece[ecx * 2 - 2], 16
+LOOP L2
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
@@ -42,7 +61,7 @@ UpdateScreen PROC
 mov ecx, LENGTHOF map
 
 L1:
-mov eax, [ecx - 1]
+lea eax, [ecx - 1]
 mov ebx, eax
 shr eax, 4
 mov dh, al
