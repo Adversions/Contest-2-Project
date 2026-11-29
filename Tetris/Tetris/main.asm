@@ -20,7 +20,26 @@ invoke ExitProcess,0
 main ENDP
 
 UpdateScreen PROC
+mov ecx, LENGTHOF map
 
+L1:
+mov eax, [ecx - 1]
+mov ebx, eax
+shr eax, 4
+mov dh, al
+and ebx, 0Fh
+mov dl, bl
+.IF map[ecx - 1] == 0
+    call Gotoxy
+    mov al, ' '
+    call WriteChar
+.ELSEIF map[ecx - 1] == 1
+    call Gotoxy
+    mov al, squareChar
+    call WriteChar
+.ENDIF
+LOOP L1
+ret
 UpdateScreen ENDP
 
 makeBoundary PROC
