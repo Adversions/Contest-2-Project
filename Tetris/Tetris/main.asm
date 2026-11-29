@@ -5,10 +5,13 @@ ExitProcess proto,dwExitCode:dword
 squareChar BYTE 254
 boundary BYTE "----------------", 0
 map BYTE 272 DUP(0)
-arrayPTR DWORD ?
+activePiece SWORD 16 DUP(?)
+activeSize DWORD ?
+obj1array SWORD 7, -9, -25, -41
 
 .code 
 main PROC 
+call Randomize
 call makeBoundary
 
 
@@ -21,7 +24,18 @@ invoke ExitProcess,0
 main ENDP
 
 randomObject PROC
+mov eax, 1
+call RandomRange
 
+.IF eax == 0
+    mov ecx, LENGTHOF obj1array 
+    mov activeSize, ecx
+    mov esi, OFFSET obj1array
+    mov edi, OFFSET activePiece
+    cld
+    rep movsw
+.ENDIF
+ret
 randomObject ENDP
 
 UpdateScreen PROC
