@@ -16,6 +16,11 @@ call makeBoundary
 call randomObject
 
 gameLoop:
+call ReadKey
+jz noKeyPressed 
+call moveSideways
+
+noKeyPressed:
 mov ecx, activeSize
 
 L1:
@@ -41,6 +46,35 @@ LOOP L2
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+moveSideways PROC
+.IF ah == 4Bh
+    mov ecx, activeSize
+    CheckLeft:
+    movsx eax, activePiece[ecx * 2 - 2]
+    dec eax
+    .IF SDWORD PTR eax >= 0
+        .IF map[eax] !=0
+            ret
+        .ENDIF
+    .ELSE
+        mov ebx, eax
+        add ebx, 160
+        and ebx, 0Fh
+        .IF ebx == 0 || ebx == 15
+            ret
+        .ENDIF
+    .ENDIF
+
+    LOOP CheckLeft
+    
+    mov ecx, activeSize
+    L1:
+    dec activePiece[ecx * 2 - 2]
+    LOOP L1
+.ENDIF
+ret
+moveSideways ENDP
 
 randomObject PROC
 mov eax, 1
