@@ -72,6 +72,31 @@ moveSideways PROC
     L1:
     dec activePiece[ecx * 2 - 2]
     LOOP L1
+
+.ELSEIF ah == 4Dh
+    mov ecx, activeSize
+    CheckRight:
+    movsx eax, activePiece[ecx * 2 - 2]
+    inc eax
+    .IF SDWORD PTR eax >= 0
+        .IF map[eax] != 0
+            ret
+        .ENDIF
+    .ELSE
+        mov ebx, eax
+        add ebx, 160
+        and ebx, 0Fh
+        .IF ebx == 0 || ebx == 15
+            ret
+        .ENDIF
+    .ENDIF
+    LOOP CheckRight
+
+    mov ecx, ActiveSize
+    L2:
+    inc activePiece[ecx * 2 - 2]
+    LOOP L2
+
 .ENDIF
 ret
 moveSideways ENDP
