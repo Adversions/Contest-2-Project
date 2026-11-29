@@ -9,6 +9,13 @@ map BYTE 272 DUP(0)
 .code 
 main PROC 
 call makeBoundary
+
+
+gameLoop:
+
+mov ecx, 1000
+call Delay
+jmp gameLoop
 invoke ExitProcess,0
 main ENDP
 
