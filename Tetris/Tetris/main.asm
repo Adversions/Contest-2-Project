@@ -5,6 +5,7 @@ ExitProcess proto,dwExitCode:dword
 squareChar BYTE 254
 boundary BYTE "----------------", 0
 map BYTE 272 DUP(0)
+arrayPTR DWORD ?
 
 .code 
 main PROC 
@@ -18,6 +19,10 @@ call Delay
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+randomObject PROC
+
+randomObject ENDP
 
 UpdateScreen PROC
 mov ecx, LENGTHOF map
