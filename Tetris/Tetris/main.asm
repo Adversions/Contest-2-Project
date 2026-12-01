@@ -9,6 +9,7 @@ frameCounter DWORD 0
 activePiece SWORD 16 DUP(?)
 activeSize DWORD ?
 obj1array SWORD 7, -9, -25, -41
+canMove DWORD 0
 
 .code 
 main PROC 
@@ -32,11 +33,17 @@ call moveSideways
 noKeyPressed:
 inc frameCounter
 .IF frameCounter >= 20
-    mov frameCounter, 0
-    mov ecx, activeSize
-    Fall:
-    add activePiece[ecx * 2 - 2], 16
-    LOOP Fall
+    call HitBottom
+    .IF canMove == 0
+        mov frameCounter, 0
+        mov ecx, activeSize
+        Fall:
+        add activePiece[ecx * 2 - 2], 16
+        LOOP Fall
+    .ELSE
+        mov canMove, 0
+        call randomObject
+    .ENDIF
 .ENDIF
 
 mov ecx, activeSize
@@ -53,6 +60,28 @@ call Delay
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+HitBottom PROC
+mov ecx, activeSize
+
+L1:
+movsx eax, activePiece[ecx * 2 - 2]
+add eax, 16
+.IF map[eax] == 2 || map[eax] == 3
+    mov canMove, 1
+    mov ecx, activeSize
+    L2:
+    movsx eax, activePiece[ecx * 2 - 2]
+    .IF SDWORD PTR eax >= 0
+        mov map[eax], 3
+    .ENDIF
+    LOOP L2
+    ret
+.ENDIF
+
+LOOP L1
+ret
+HitBottom ENDP
 
 moveSideways PROC
 .IF ah == 4Bh
