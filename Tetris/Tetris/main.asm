@@ -5,6 +5,7 @@ ExitProcess proto,dwExitCode:dword
 squareChar BYTE 254
 boundary BYTE "----------------", 0
 map BYTE 272 DUP(0)
+frameCounter DWORD 0
 activePiece SWORD 16 DUP(?)
 activeSize DWORD ?
 obj1array SWORD 7, -9, -25, -41
@@ -16,33 +17,39 @@ call makeBoundary
 call randomObject
 
 gameLoop:
+mov ecx, activeSize
+Erase:
+movsx eax, activePiece[ecx * 2 - 2]
+.IF SDWORD PTR eax >= 0
+    mov map[eax], 0
+.ENDIF
+LOOP Erase
+
 call ReadKey
 jz noKeyPressed 
 call moveSideways
 
 noKeyPressed:
-mov ecx, activeSize
+inc frameCounter
+.IF frameCounter >= 20
+    mov frameCounter, 0
+    mov ecx, activeSize
+    Fall:
+    add activePiece[ecx * 2 - 2], 16
+    LOOP Fall
+.ENDIF
 
+mov ecx, activeSize
 L1:
 movsx eax, activePiece[ecx * 2 - 2]
 .IF SDWORD PTR eax >= 0
     mov map[eax], 1
 .ENDIF
-
 LOOP L1
 
 call UpdateScreen
-mov eax, 1000
+mov eax, 50
 call Delay
-
-mov ecx, activeSize
-L2:
-movsx eax, activePiece[ecx * 2 - 2]
-.IF SDWORD PTR eax >=0
-    mov map[eax], 0
-.ENDIF
-add activePiece[ecx * 2 - 2], 16
-LOOP L2
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
