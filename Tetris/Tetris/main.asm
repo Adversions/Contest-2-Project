@@ -41,6 +41,7 @@ inc frameCounter
         add activePiece[ecx * 2 - 2], 16
         LOOP Fall
     .ELSE
+        call ClearRows
         mov canMove, 0
         call randomObject
     .ENDIF
@@ -60,6 +61,59 @@ call Delay
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+ClearRows PROC
+mov ebx, 15
+
+checkRow:
+cmp ebx, 0
+jl Done
+
+mov eax, ebx
+shl eax, 4
+lea esi, map[eax + 1]
+
+mov ecx, 14
+
+ScanCols:
+cmp BYTE PTR [esi], 0
+je NotFull
+inc esi
+LOOP ScanCols
+
+mov edx, ebx
+PullDown:
+cmp edx, 0
+jle ClearTop
+
+mov eax, edx
+shl eax, 4
+lea edi, map[eax + 1]
+lea esi, map[eax - 16 + 1]
+
+mov ecx, 14
+cld
+rep movsb
+
+dec edx
+jmp PullDown
+
+ClearTop:
+lea edi, map
+mov ecx, 14
+mov al, 0
+cld
+rep stosb
+
+jmp CheckRow
+
+NotFull:
+dec ebx
+jmp CheckRow
+
+Done:
+ret
+ClearRows ENDP
 
 HitBottom PROC
 mov ecx, activeSize
