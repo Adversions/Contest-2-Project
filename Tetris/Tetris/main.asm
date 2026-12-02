@@ -9,6 +9,9 @@ frameCounter DWORD 0
 activePiece SWORD 16 DUP(?)
 activeSize DWORD ?
 obj1array SWORD 7, -9, -25, -41
+obj2array SWORD 7, 8, -9, -8
+obj3array SWORD 7, -9, -25, -24
+obj4array SWORD 6, 7, 8, -9
 canMove DWORD 0
 
 .code 
@@ -56,7 +59,7 @@ movsx eax, activePiece[ecx * 2 - 2]
 LOOP L1
 
 call UpdateScreen
-mov eax, 50
+mov eax, 12
 call Delay
 jmp gameLoop
 invoke ExitProcess,0
@@ -192,13 +195,34 @@ ret
 moveSideways ENDP
 
 randomObject PROC
-mov eax, 1
+mov eax, 4
 call RandomRange
 
 .IF eax == 0
     mov ecx, LENGTHOF obj1array 
     mov activeSize, ecx
     mov esi, OFFSET obj1array
+    mov edi, OFFSET activePiece
+    cld
+    rep movsw
+.ELSEIF eax == 1
+    mov ecx, LENGTHOF obj2array
+    mov activeSize, ecx
+    mov esi, OFFSET obj2array
+    mov edi, OFFSET activePiece
+    cld
+    rep movsw
+.ELSEIF eax == 2
+    mov ecx, LENGTHOF obj3array
+    mov activeSize, ecx
+    mov esi, OFFSET obj3array
+    mov edi, OFFSET activePiece
+    cld
+    rep movsw
+.ELSEIF eax == 3
+    mov ecx, LENGTHOF obj4array
+    mov activeSize, ecx
+    mov esi, OFFSET obj4array
     mov edi, OFFSET activePiece
     cld
     rep movsw
