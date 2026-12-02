@@ -13,6 +13,7 @@ obj2array SWORD 7, 8, -9, -8
 obj3array SWORD 7, -9, -25, -24
 obj4array SWORD 6, 7, 8, -9
 canMove DWORD 0
+color DWORD 0
 
 .code 
 main PROC 
@@ -64,6 +65,22 @@ call Delay
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+randomColor PROC
+mov eax, 4
+call RandomRange
+
+.IF eax == 0
+    mov color, yellow+(blue*16)
+.ELSEIF eax == 1
+    mov color, red+(blue*16)
+.ELSEIF eax == 2
+    mov color, green+(blue*16)
+.ELSE
+    mov color, white+(blue*16)
+.ENDIF
+ret
+randomCOlor ENDP
 
 ClearRows PROC
 mov ebx, 15
