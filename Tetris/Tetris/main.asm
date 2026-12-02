@@ -19,6 +19,7 @@ color DWORD 0
 main PROC 
 call Randomize
 call makeBoundary
+call randomColor
 call randomObject
 
 gameLoop:
@@ -47,6 +48,7 @@ inc frameCounter
     .ELSE
         call ClearRows
         mov canMove, 0
+        call randomColor
         call randomObject
     .ENDIF
 .ENDIF
@@ -80,7 +82,7 @@ call RandomRange
     mov color, white+(blue*16)
 .ENDIF
 ret
-randomCOlor ENDP
+randomColor ENDP
 
 ClearRows PROC
 mov ebx, 15
@@ -137,22 +139,24 @@ ClearRows ENDP
 
 HitBottom PROC
 mov ecx, activeSize
+mov bl, BYTE PTR color
 
 L1:
 movsx eax, activePiece[ecx * 2 - 2]
 add eax, 16
-.IF map[eax] == 2 || map[eax] == 3
-    mov canMove, 1
-    mov ecx, activeSize
-    L2:
-    movsx eax, activePiece[ecx * 2 - 2]
-    .IF SDWORD PTR eax >= 0
-        mov map[eax], 3
+.IF SDWORD PTR eax >= 0
+    .IF map[eax] == 2 || map[eax] >= 18
+        mov canMove, 1
+        mov ecx, activeSize
+        L2:
+        movsx eax, activePiece[ecx * 2 - 2]
+        .IF SDWORD PTR eax >= 0
+            mov map[eax], bl
+        .ENDIF
+        LOOP L2
+        ret
     .ENDIF
-    LOOP L2
-    ret
 .ENDIF
-
 LOOP L1
 ret
 HitBottom ENDP
@@ -258,10 +262,20 @@ mov dh, al
 and ebx, 0Fh
 mov dl, bl
 .IF map[ecx - 1] == 0
+    mov eax, white+(blue*16)
+    call setTextColor
     call Gotoxy
     mov al, ' '
     call WriteChar
 .ELSEIF map[ecx - 1] == 1
+    movzx eax, BYTE PTR color
+    call SetTextColor
+    call Gotoxy
+    mov al, squareChar
+    call WriteChar
+.ELSEIF map[ecx - 1] >= 18
+    movzx eax, map[ecx - 1]
+    call SetTextColor
     call Gotoxy
     mov al, squareChar
     call WriteChar
