@@ -33,7 +33,7 @@ LOOP Erase
 
 call ReadKey
 jz noKeyPressed 
-call moveSideways
+call move
 
 noKeyPressed:
 inc frameCounter
@@ -161,7 +161,7 @@ LOOP L1
 ret
 HitBottom ENDP
 
-moveSideways PROC
+move PROC
 .IF ah == 4Bh
     mov ecx, activeSize
     CheckLeft:
@@ -211,9 +211,23 @@ moveSideways PROC
     inc activePiece[ecx * 2 - 2]
     LOOP L2
 
+.ELSEIF ah == 50h
+    call HitBottom
+    .IF canMove == 0
+        mov frameCounter, 0
+        mov ecx, activeSize
+        Fall:
+        add activePiece[ecx * 2 - 2], 16
+        LOOP Fall
+    .ELSE
+        call ClearRows
+        mov canMove, 0
+        call randomColor
+        call randomObject
+    .ENDIF
 .ENDIF
 ret
-moveSideways ENDP
+move ENDP
 
 randomObject PROC
 mov eax, 4
