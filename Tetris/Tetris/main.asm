@@ -112,29 +112,32 @@ call RandomRange                        ; Chooses a random number (0-3) and sets
 ret
 randomColor ENDP
 
+
+; Loops through every position on the map and checks if there are any full rows
+; If so, remove the row and moves all the above rows down one
 ClearRows PROC
-mov ebx, 15
+mov ebx, 15                            ; Starts off a row 15(the bottom row)
 
 checkRow:
-cmp ebx, 0
+cmp ebx, 0                             ; checks if ebx < 0 (above the map)
 jl Done
 
 mov eax, ebx
 shl eax, 4
 lea esi, map[eax + 1]
 
-mov ecx, 14
+mov ecx, 14                             ; 14 columns in a row
 
-ScanCols:
+ScanCols:                               ; Loops through each column and if there is a zero, then the row cannot be full (0 represents an empty space)
 cmp BYTE PTR [esi], 0
 je NotFull
 inc esi
 LOOP ScanCols
 
 mov edx, ebx
-PullDown:
-cmp edx, 0
-jle ClearTop
+PullDown:                               ; Pulls down the every row above if a row is cleared
+cmp edx, 0                              ; Checks if we have reached the top row when moving rows down
+jle ClearTop                            ; if we are at the top row, there is no row above it so it must be filled with 0's
 
 mov eax, edx
 shl eax, 4
@@ -143,7 +146,7 @@ lea esi, map[eax - 16 + 1]
 
 mov ecx, 14
 cld
-rep movsb
+rep movsb                               ; Copies the above row into the below row
 
 dec edx
 jmp PullDown
@@ -157,7 +160,7 @@ rep stosb
 
 jmp CheckRow
 
-NotFull:
+NotFull:                                 ; If the current row is not ful, moves on to the row above
 dec ebx
 jmp CheckRow
 
