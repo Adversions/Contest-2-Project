@@ -101,13 +101,13 @@ mov eax, 4
 call RandomRange                        ; Chooses a random number (0-3) and sets the color variable depending on it
 
 .IF eax == 0
-    mov color, yellow+(blue*16)
-.ELSEIF eax == 1
-    mov color, red+(blue*16)
+    mov color, yellow+(blue*16)         ; Yellow text, Blue background
+.ELSEIF eax == 1   
+    mov color, red+(blue*16)            ; Red text, blue background
 .ELSEIF eax == 2
-    mov color, green+(blue*16)
+    mov color, green+(blue*16)          ; Green text, blue background
 .ELSE
-    mov color, white+(blue*16)
+    mov color, white+(blue*16)          ; white text, blue background
 .ENDIF
 ret
 randomColor ENDP
