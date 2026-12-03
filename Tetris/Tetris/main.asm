@@ -2,20 +2,20 @@ INCLUDE Irvine32.inc
 ExitProcess proto,dwExitCode:dword
 
 .data
-squareChar BYTE 254
-boundary BYTE "----------------", 0
-map BYTE 272 DUP(0)
-prevMap BYTE 272 DUP(255)
-frameCounter DWORD 0
-activePiece SWORD 16 DUP(?)
-activeSize DWORD ?
-obj1array SWORD 7, -9, -25, -41
-obj2array SWORD 7, 8, -9, -8
+squareChar BYTE 254                     ; The square char used to make pieces
+boundary BYTE "----------------", 0     ; Bottom boundary wall 
+map BYTE 272 DUP(0)                     ; map array representing every point on the map
+prevMap BYTE 272 DUP(255)               ; prevMap array representing the previous map 
+frameCounter DWORD 0                    ; Counts the frames
+activePiece SWORD 16 DUP(?)             ; Holds teh active piece that is moving down
+activeSize DWORD ?                      ; Holds the size of the active piece
+obj1array SWORD 7, -9, -25, -41         ; array representing the positions of each squareChar in one object
+obj2array SWORD 7, 8, -9, -8            
 obj3array SWORD 7, -9, -25, -24
 obj4array SWORD 6, 7, 8, -9
-canMove DWORD 0
-color DWORD 0
-gameOver BYTE 0
+canMove DWORD 0                         ; if the objects can no longer move down (canMov = 1)
+color DWORD 0                           ; Holds the current color of the piece moving down
+gameOver BYTE 0                         ; if the game is over (gameOver = 1)
 
 .code 
 main PROC 
