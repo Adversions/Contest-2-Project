@@ -200,8 +200,8 @@ move PROC
     CheckLeft:                          ; Checks if the left col is free to move to
     movsx eax, activePiece[ecx * 2 - 2]
     dec eax
-    .IF SDWORD PTR eax >= 0             ; if the left col has anything other than a 0 (open space), then it can move left
-        .IF map[eax] !=0
+    .IF SDWORD PTR eax >= 0            
+        .IF map[eax] !=0                ; if the left col has anything other than a 0 (open space), then it can move left
             ret
         .ENDIF
     .ELSE
@@ -342,6 +342,7 @@ jnz L1
 ret
 UpdateScreen ENDP
 
+; Creats the boundary walls
 makeBoundary PROC
 mov ecx, 16
 mov al, '-'
@@ -349,7 +350,7 @@ mov dh, 0
 mov dl, 0
 mov esi, OFFSET map
 
-L1:
+L1:                                     ; Loops through every row and adds a '-' char to each side column
 call Gotoxy
 call WriteChar
 add dl, 15
@@ -365,13 +366,13 @@ inc dh
 LOOP L1
 call Gotoxy
 mov edx, OFFSET boundary
-call WriteString
+call WriteString                       ; Adds the bottom boundary
 
 mov edi, OFFSET map + 256
 mov ecx, 16
 mov al, 2
 cld
-rep stosb
+rep stosb                              ; Adds 2's to each position on the bottom row
 ret
 makeBoundary ENDP
 end main
