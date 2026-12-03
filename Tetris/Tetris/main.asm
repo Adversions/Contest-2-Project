@@ -64,10 +64,16 @@ movsx eax, activePiece[ecx * 2 - 2]
 .ENDIF
 LOOP L1
 
+.IF gameOver == 1
+    jmp GameEnd 
+.ENDIF
+
 call UpdateScreen
 mov eax, 50
 call Delay
 jmp gameLoop
+
+GameEnd:
 invoke ExitProcess,0
 main ENDP
 
