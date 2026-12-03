@@ -5,6 +5,7 @@ ExitProcess proto,dwExitCode:dword
 squareChar BYTE 254
 boundary BYTE "----------------", 0
 map BYTE 272 DUP(0)
+prevMap BYTE 272 DUP(255)
 frameCounter DWORD 0
 activePiece SWORD 16 DUP(?)
 activeSize DWORD ?
@@ -62,7 +63,7 @@ movsx eax, activePiece[ecx * 2 - 2]
 LOOP L1
 
 call UpdateScreen
-mov eax, 12
+mov eax, 50
 call Delay
 jmp gameLoop
 invoke ExitProcess,0
@@ -121,7 +122,7 @@ dec edx
 jmp PullDown
 
 ClearTop:
-lea edi, map
+lea edi, map[1]
 mov ecx, 14
 mov al, 0
 cld
@@ -269,6 +270,11 @@ UpdateScreen PROC
 mov ecx, LENGTHOF map
 
 L1:
+mov al, map[ecx - 1]
+cmp al, prevMap[ecx - 1]
+je SkipCell
+mov prevMap[ecx - 1], al
+
 lea eax, [ecx - 1]
 mov ebx, eax
 shr eax, 4
@@ -294,7 +300,10 @@ mov dl, bl
     mov al, squareChar
     call WriteChar
 .ENDIF
-LOOP L1
+
+SkipCell:
+dec ecx
+jnz L1
 ret
 UpdateScreen ENDP
 
