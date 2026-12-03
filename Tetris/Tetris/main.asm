@@ -21,28 +21,28 @@ gameOver BYTE 0                         ; if the game is over (gameOver = 1)
 main PROC 
 call Randomize
 call Clrscr
-call makeBoundary
-call randomColor
-call randomObject
+call makeBoundary                       ; Makes teh boundary walls
+call randomColor                        ; Chooses a random color for the current piece moving down
+call randomObject                       ; Chooses a random object to tbe the active piece
 
 gameLoop:
 mov ecx, activeSize
-Erase:
+Erase:                                  ; Loops through actice piece array and removes char at each position in the map array
 movsx eax, activePiece[ecx * 2 - 2]
 .IF SDWORD PTR eax >= 0
     mov map[eax], 0
 .ENDIF
 LOOP Erase
 
-call ReadKey
+call ReadKey                            ; Reads key input
 jz noKeyPressed 
 call move
 
-noKeyPressed:
+noKeyPressed:                           ; If no key is pressed, checks if 20 frames have passed before moving the piece down
 inc frameCounter
 .IF frameCounter >= 20
-    call HitBottom
-    .IF canMove == 0
+    call HitBottom                      ; Checks if the piece can move down
+    .IF canMove == 0                    
         mov frameCounter, 0
         mov ecx, activeSize
         Fall:
@@ -58,20 +58,20 @@ inc frameCounter
 .ENDIF
 
 mov ecx, activeSize
-L1:
+L1:                                     ; Loops through the active piece array and placing a char at the position in map array
 movsx eax, activePiece[ecx * 2 - 2]
 .IF SDWORD PTR eax >= 0
     mov map[eax], 1
 .ENDIF
 LOOP L1
 
-.IF gameOver == 1
+.IF gameOver == 1                       ; Checks if the game is over. If so, jumps to GamEnd
     jmp GameEnd 
 .ENDIF
 
-call UpdateScreen
+call UpdateScreen                       ; Updates the screen by placing character depending on what in the map array
 mov eax, 50
-call Delay
+call Delay                              ; 50ms delay for each frame
 jmp gameLoop
 
 GameEnd:
