@@ -193,13 +193,14 @@ LOOP L1
 ret
 HitBottom ENDP
 
+; Moves the active to the left, to the right, or down depending on key input
 move PROC
-.IF ah == 4Bh
+.IF ah == 4Bh                           ; Left arrow key pressed
     mov ecx, activeSize
-    CheckLeft:
+    CheckLeft:                          ; Checks if the left col is free to move to
     movsx eax, activePiece[ecx * 2 - 2]
     dec eax
-    .IF SDWORD PTR eax >= 0
+    .IF SDWORD PTR eax >= 0             ; if the left col has anything other than a 0 (open space), then it can move left
         .IF map[eax] !=0
             ret
         .ENDIF
@@ -212,20 +213,20 @@ move PROC
         .ENDIF
     .ENDIF
 
-    LOOP CheckLeft
+    LOOP CheckLeft                      ; Loops through each position in the active piece array
     
     mov ecx, activeSize
-    L1:
+    L1:                                 ; Loops through the active piece array and moves each position 1 to the left
     dec activePiece[ecx * 2 - 2]
     LOOP L1
 
-.ELSEIF ah == 4Dh
+.ELSEIF ah == 4Dh                       ; Right arrow key pressed
     mov ecx, activeSize
-    CheckRight:
+    CheckRight:                         ; Checks if right col is free to move to
     movsx eax, activePiece[ecx * 2 - 2]
     inc eax
     .IF SDWORD PTR eax >= 0
-        .IF map[eax] != 0
+        .IF map[eax] != 0               ; If the right col has anything other than a 0 (open space), then it can't move right
             ret
         .ENDIF
     .ELSE
@@ -236,14 +237,14 @@ move PROC
             ret
         .ENDIF
     .ENDIF
-    LOOP CheckRight
-
+    LOOP CheckRight                     ; Loops through each position in the active piece array
+        
     mov ecx, ActiveSize
-    L2:
+    L2:                                 ; Loops through active piece array and moves each positon 1 to the right
     inc activePiece[ecx * 2 - 2]
     LOOP L2
 
-.ELSEIF ah == 50h
+.ELSEIF ah == 50h                       ; Down arrow key pressed
     call HitBottom
     .IF canMove == 0
         mov frameCounter, 0
