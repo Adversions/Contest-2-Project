@@ -300,14 +300,15 @@ call RandomRange
 ret
 randomObject ENDP
 
+; Updates the screen after every frame
 UpdateScreen PROC
 mov ecx, LENGTHOF map
 
-L1:
+L1:                                     ; Loops through every position on the map
 mov al, map[ecx - 1]
-cmp al, prevMap[ecx - 1]
-je SkipCell
-mov prevMap[ecx - 1], al
+cmp al, prevMap[ecx - 1]                ; Checks if the map matches the previous map at this position, so there is no need to update it            
+je SkipCell                     
+mov prevMap[ecx - 1], al                ; updates prevMap if there are changes
 
 lea eax, [ecx - 1]
 mov ebx, eax
@@ -315,20 +316,20 @@ shr eax, 4
 mov dh, al
 and ebx, 0Fh
 mov dl, bl
-.IF map[ecx - 1] == 0
-    mov eax, white+(blue*16)
+.IF map[ecx - 1] == 0                   ; if there is a 0 at this position, draw a ' ' char
+    mov eax, white+(blue*16)            ; sets the color
     call setTextColor
     call Gotoxy
     mov al, ' '
     call WriteChar
-.ELSEIF map[ecx - 1] == 1
-    movzx eax, BYTE PTR color
+.ELSEIF map[ecx - 1] == 1               ; if there is a 1 at this position, draw the part of the active piece
+    movzx eax, BYTE PTR color           ; sets the color
     call SetTextColor
     call Gotoxy
     mov al, squareChar
     call WriteChar
-.ELSEIF map[ecx - 1] >= 18
-    movzx eax, map[ecx - 1]
+.ELSEIF map[ecx - 1] >= 18              ; if there is a number >= 18, draw the part of a piece that has already been placed
+    movzx eax, map[ecx - 1]             ; sets the colow
     call SetTextColor
     call Gotoxy
     mov al, squareChar
