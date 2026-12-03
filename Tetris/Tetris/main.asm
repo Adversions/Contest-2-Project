@@ -263,32 +263,33 @@ move PROC
 ret
 move ENDP
 
+; Chooses a random objects to be the active piece
 randomObject PROC
-mov eax, 4
+mov eax, 4                               ; Random number from 0 to 3
 call RandomRange
 
-.IF eax == 0
+.IF eax == 0                             ; If 0, chooses object 1
     mov ecx, LENGTHOF obj1array 
     mov activeSize, ecx
     mov esi, OFFSET obj1array
     mov edi, OFFSET activePiece
     cld
     rep movsw
-.ELSEIF eax == 1
+.ELSEIF eax == 1                         ; if 1, chooses object 2
     mov ecx, LENGTHOF obj2array
     mov activeSize, ecx
     mov esi, OFFSET obj2array
     mov edi, OFFSET activePiece
     cld
     rep movsw
-.ELSEIF eax == 2
+.ELSEIF eax == 2                        ; if 2, chooses object 3
     mov ecx, LENGTHOF obj3array
     mov activeSize, ecx
     mov esi, OFFSET obj3array
     mov edi, OFFSET activePiece
     cld
     rep movsw
-.ELSEIF eax == 3
+.ELSEIF eax == 3                        ; if 3, chooses object 4
     mov ecx, LENGTHOF obj4array
     mov activeSize, ecx
     mov esi, OFFSET obj4array
