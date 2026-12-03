@@ -15,6 +15,7 @@ obj3array SWORD 7, -9, -25, -24
 obj4array SWORD 6, 7, 8, -9
 canMove DWORD 0
 color DWORD 0
+gameOver BYTE 0
 
 .code 
 main PROC 
@@ -48,6 +49,7 @@ inc frameCounter
         LOOP Fall
     .ELSE
         call ClearRows
+        call IsOver
         mov canMove, 0
         call randomColor
         call randomObject
@@ -68,6 +70,19 @@ call Delay
 jmp gameLoop
 invoke ExitProcess,0
 main ENDP
+
+IsOver PROC
+mov ecx, activeSize
+
+L1:
+movsx eax, activePiece[ecx * 2 - 2]
+.IF SDWORD PTR eax < 0
+    mov gameOver, 1
+    ret
+.ENDIF
+LOOP L1
+ret
+IsOver ENDP
 
 randomColor PROC
 mov eax, 4
@@ -222,6 +237,7 @@ move PROC
         LOOP Fall
     .ELSE
         call ClearRows
+        call IsOver
         mov canMove, 0
         call randomColor
         call randomObject
