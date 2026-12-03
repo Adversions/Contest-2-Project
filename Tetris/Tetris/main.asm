@@ -81,10 +81,11 @@ call Clrscr
 invoke ExitProcess,0
 main ENDP
 
+; Checks if the game is over and sets the GameOver variable
 IsOver PROC
 mov ecx, activeSize
 
-L1:
+L1:                                     ; Loops through the active piece array and check if any block is abover the map
 movsx eax, activePiece[ecx * 2 - 2]
 .IF SDWORD PTR eax < 0
     mov gameOver, 1
@@ -94,9 +95,10 @@ LOOP L1
 ret
 IsOver ENDP
 
+; Chooses a random color for the current moving active piece
 randomColor PROC
 mov eax, 4
-call RandomRange
+call RandomRange                        ; Chooses a random number (0-3) and sets the color variable depending on it
 
 .IF eax == 0
     mov color, yellow+(blue*16)
