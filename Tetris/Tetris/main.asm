@@ -168,18 +168,19 @@ Done:
 ret
 ClearRows ENDP
 
+; Checks if the active piece can no longer move downward
 HitBottom PROC
 mov ecx, activeSize
 mov bl, BYTE PTR color
 
-L1:
+L1:                                     ; Loops through every position in the active piece and checks if there is a boudnary or anther blcok below it
 movsx eax, activePiece[ecx * 2 - 2]
 add eax, 16
 .IF SDWORD PTR eax >= 0
-    .IF map[eax] == 2 || map[eax] >= 18
+    .IF map[eax] == 2 || map[eax] >= 18 ; 2 represnts a boudnary and any number greater than or equal to 18 represents a piece
         mov canMove, 1
         mov ecx, activeSize
-        L2:
+        L2:                             ; Loops through active piece array and puts the color as the char in that position in the map array
         movsx eax, activePiece[ecx * 2 - 2]
         .IF SDWORD PTR eax >= 0
             mov map[eax], bl
