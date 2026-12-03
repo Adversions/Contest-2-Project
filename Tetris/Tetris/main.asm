@@ -20,6 +20,7 @@ gameOver BYTE 0
 .code 
 main PROC 
 call Randomize
+call Clrscr
 call makeBoundary
 call randomColor
 call randomObject
@@ -74,6 +75,9 @@ call Delay
 jmp gameLoop
 
 GameEnd:
+mov eax, lightGray
+call SetTextColor
+call Clrscr
 invoke ExitProcess,0
 main ENDP
 
